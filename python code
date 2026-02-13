@@ -1,0 +1,93 @@
+import math
+
+class ScientificCalculator:
+    def __init__(self):
+        self.memory = 0
+
+        # Allowed functions for safe evaluation
+        self.allowed_functions = {
+            'sin': math.sin,
+            'cos': math.cos,
+            'tan': math.tan,
+            'asin': math.asin,
+            'acos': math.acos,
+            'atan': math.atan,
+            'sqrt': math.sqrt,
+            'log': math.log10,
+            'ln': math.log,
+            'exp': math.exp,
+            'factorial': math.factorial,
+            'pi': math.pi,
+            'e': math.e,
+            'abs': abs,
+            'pow': pow,
+            'round': round
+        }
+
+    def evaluate(self, expression):
+        try:
+            result = eval(expression, {"__builtins__": None}, self.allowed_functions)
+            return result
+        except Exception as e:
+            return f"Error: {str(e)}"
+
+    def memory_add(self, value):
+        self.memory += value
+
+    def memory_subtract(self, value):
+        self.memory -= value
+
+    def memory_recall(self):
+        return self.memory
+
+    def memory_clear(self):
+        self.memory = 0
+
+
+def main():
+    calc = ScientificCalculator()
+
+    print("=== Scientific Calculator ===")
+    print("Type 'exit' to quit")
+    print("Available functions: sin, cos, tan, asin, acos, atan")
+    print("sqrt, log (base10), ln, exp, factorial")
+    print("Constants: pi, e")
+    print("Memory: M+, M-, MR, MC")
+    print("------------------------------------")
+
+    while True:
+        user_input = input("Enter expression: ")
+
+        if user_input.lower() == 'exit':
+            break
+
+        elif user_input.upper() == 'MR':
+            print("Memory:", calc.memory_recall())
+
+        elif user_input.upper().startswith('M+'):
+            try:
+                value = float(user_input[2:])
+                calc.memory_add(value)
+                print("Memory updated.")
+            except:
+                print("Invalid memory input.")
+
+        elif user_input.upper().startswith('M-'):
+            try:
+                value = float(user_input[2:])
+                calc.memory_subtract(value)
+                print("Memory updated.")
+            except:
+                print("Invalid memory input.")
+
+        elif user_input.upper() == 'MC':
+            calc.memory_clear()
+            print("Memory cleared.")
+
+        else:
+            result = calc.evaluate(user_input)
+            print("Result:", result)
+
+
+if __name__ == "__main__":
+    main()
