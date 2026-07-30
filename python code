@@ -1,93 +1,96 @@
 import math
-
+import re
 class ScientificCalculator:
     def __init__(self):
-        self.memory = 0
-
         # Allowed functions for safe evaluation
         self.allowed_functions = {
-            'sin': math.sin,
-            'cos': math.cos,
-            'tan': math.tan,
-            'asin': math.asin,
-            'acos': math.acos,
-            'atan': math.atan,
-            'sqrt': math.sqrt,
-            'log': math.log10,
-            'ln': math.log,
-            'exp': math.exp,
-            'factorial': math.factorial,
-            'pi': math.pi,
-            'e': math.e,
-            'abs': abs,
-            'pow': pow,
-            'round': round
+            # Trigonometric (Degrees)
+            "sin": lambda x: math.sin(math.radians(x)),
+            "cos": lambda x: math.cos(math.radians(x)),
+            "tan": lambda x: math.tan(math.radians(x)),
+            # Inverse Trigonometric (Returns Degrees)
+            "asin": lambda x: math.degrees(math.asin(x)),
+            "acos": lambda x: math.degrees(math.acos(x)),
+            "atan": lambda x: math.degrees(math.atan(x)),
+            # Logarithmic
+            "log": math.log10,
+            "ln": math.log,
+            "exp": math.exp,
+            # Roots & Powers
+            "sqrt": math.sqrt,
+            "pow": pow,
+            # Factorial
+            "factorial": math.factorial,
+            # Utility Functions
+            "abs": abs,
+            "round": round,
+            "floor": math.floor,
+            "ceil": math.ceil,
+            "degrees": math.degrees,
+            "radians": math.radians,
+            "gcd": math.gcd,
+            "hypot": math.hypot,
+            "fabs": math.fabs,
+            # Constants
+            "pi": math.pi,
+            "e": math.e,
         }
-
+    def preprocess(self, expression):
+        # Convert 5! → factorial(5)
+        expression = re.sub(r'(\d+)!', r'factorial(\1)', expression)
+        return expression
     def evaluate(self, expression):
         try:
-            result = eval(expression, {"__builtins__": None}, self.allowed_functions)
+            expression = self.preprocess(expression)
+            result = eval(
+                expression,
+                {"__builtins__": None},
+                self.allowed_functions
+            )
             return result
+        except ZeroDivisionError:
+            return "Error: Cannot divide by zero."
+        except ValueError as e:
+            return f"Error: {e}"
+        except SyntaxError:
+            return "Error: Invalid expression."
+        except NameError:
+            return "Error: Unknown function."
         except Exception as e:
-            return f"Error: {str(e)}"
-
-    def memory_add(self, value):
-        self.memory += value
-
-    def memory_subtract(self, value):
-        self.memory -= value
-
-    def memory_recall(self):
-        return self.memory
-
-    def memory_clear(self):
-        self.memory = 0
-
-
+            return f"Error: {e}"
 def main():
     calc = ScientificCalculator()
-
-    print("=== Scientific Calculator ===")
-    print("Type 'exit' to quit")
-    print("Available functions: sin, cos, tan, asin, acos, atan")
-    print("sqrt, log (base10), ln, exp, factorial")
-    print("Constants: pi, e")
-    print("Memory: M+, M-, MR, MC")
-    print("------------------------------------")
-
+    print("=" * 45)
+    print("        SCIENTIFIC CALCULATOR")
+    print("=" * 45)
+    print("\nAvailable Operations:")
+    print("  +   -   *   /   //   %   **")
+    print("\nScientific Functions:")
+    print("  sin(x)   cos(x)   tan(x)")
+    print("  asin(x)  acos(x)  atan(x)")
+    print("  sqrt(x)")
+    print("  log(x)      -> Base 10")
+    print("  ln(x)       -> Natural log")
+    print("  exp(x)")
+    print("  factorial(x) or x!")
+    print("  abs(x)")
+    print("  round(x)")
+    print("  floor(x)")
+    print("  ceil(x)")
+    print("  gcd(a,b)")
+    print("  hypot(a,b)")
+    print("  pow(a,b)")
+    print("\nConstants:")
+    print("  pi")
+    print("  e")
+    print("\nType 'exit' to quit.")
+    print("-" * 45)
     while True:
-        user_input = input("Enter expression: ")
-
-        if user_input.lower() == 'exit':
+        expression = input("\nEnter expression: ").strip()
+        if expression.lower() == "exit":
+            print("Calculator Closed.")
             break
-
-        elif user_input.upper() == 'MR':
-            print("Memory:", calc.memory_recall())
-
-        elif user_input.upper().startswith('M+'):
-            try:
-                value = float(user_input[2:])
-                calc.memory_add(value)
-                print("Memory updated.")
-            except:
-                print("Invalid memory input.")
-
-        elif user_input.upper().startswith('M-'):
-            try:
-                value = float(user_input[2:])
-                calc.memory_subtract(value)
-                print("Memory updated.")
-            except:
-                print("Invalid memory input.")
-
-        elif user_input.upper() == 'MC':
-            calc.memory_clear()
-            print("Memory cleared.")
-
-        else:
-            result = calc.evaluate(user_input)
-            print("Result:", result)
-
-
+        result = calc.evaluate(expression)
+        print("Result =", result)
 if __name__ == "__main__":
     main()
